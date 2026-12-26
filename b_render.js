@@ -186,8 +186,8 @@
   function renderExperience(site) {
     return shown(site.experience).map(function (e) {
       return entry(
-        esc(e.dates) + (e.place ? "<br>" + esc(e.place) : ""),
-        "<h3>" + esc(e.role) + "</h3>" + '<p class="sub">' + esc(e.org) + "</p>" + points(e.points) + tagLine(e.tags) + linkLine(e.links) + fileCards(e.files)
+        esc(e.dates) + (e.place ? "<br>" + esc(e.place) : "") + fileCards(e.files),
+        "<h3>" + esc(e.role) + "</h3>" + '<p class="sub">' + esc(e.org) + "</p>" + points(e.points) + tagLine(e.tags) + linkLine(e.links)
       );
     }).join("");
   }
@@ -223,10 +223,20 @@
   function renderProjects(site) {
     return shown(site.projects).map(function (p) {
       return entry(
-        '<span class="year">' + esc(p.year || "") + "</span>",
-        (p.logo ? '<img class="proj-logo" src="' + esc(cleanUrl(p.logo)) + '" alt="' + esc(p.title) + ' logo">' : "") +
+        '<span class="year">' + esc(p.year || "") + "</span>" +
+        (p.logo ? '<img class="proj-logo" src="' + esc(cleanUrl(p.logo)) + '" alt="' + esc(p.title) + ' logo">' : ""),
         "<h3>" + fmt(p.title) + (p.subtitle ? ' <span class="h3-sub">· ' + fmt(p.subtitle) + "</span>" : "") + "</h3>" +
-        points(p.points) + tagLine(p.tags) + linkLine(p.links)
+        points(p.points) + tagLine(p.tags) + iconLinks(p.github) + linkLine(p.links)
+      );
+    }).join("");
+  }
+
+  function renderOpenSource(site) {
+    return shown(site.opensource).map(function (o) {
+      return entry(
+        '<span class="year">' + esc(o.year || "") + "</span>",
+        "<h3>" + fmt(o.project) + "</h3>" + (o.context ? '<p class="sub">' + fmt(o.context) + "</p>" : "") +
+        points(o.points) + tagLine(o.tags) + iconLinks(o.github) + linkLine(o.links)
       );
     }).join("");
   }
@@ -303,15 +313,16 @@
   // id, nav label, section title, builder. Reorder this list = reorder the page.
   const SECTIONS = [
     // ["channels",  "",             "",                renderChannels],     // the YT/IG boxes, off for now (they're at the bottom of Contact)
-    ["experience",   "experience",   "Experience",      renderExperience],
+    ["experience",   "Experience",   "Experience",      renderExperience],
     ["education",    "",             "Education",       renderEducation],
-    ["research",     "research",     "Research",        renderResearch],
-    ["projects",     "projects",     "Projects",        renderProjects],
+    ["research",     "Research",     "Research",        renderResearch],
+    ["projects",     "Projects",     "Projects",        renderProjects],
+    ["opensource",   "Open Source",  "Open Source Contributions", renderOpenSource],
     ["lors",         "LoRs",         "Letters of Recommendation", renderLors],
-    ["achievements", "achievements", "Achievements",    renderAchievements],
-    ["timeline",     "timeline",     "Timeline",        renderTimeline],
-    ["skills",       "skills",       "Skills",          renderSkills],
-    ["contact",      "contact",      "Contact",         renderContact],
+    ["achievements", "Achievements", "Achievements",    renderAchievements],
+    ["timeline",     "Timeline",     "Timeline",        renderTimeline],
+    ["skills",       "Skills",       "Skills",          renderSkills],
+    ["contact",      "Contact",      "Contact",         renderContact],
   ];
 
   // =====================================================================
@@ -333,7 +344,7 @@
     console.log("===================== content check =====================");
     flag("flag1 a_content.js loaded", !!site);
     if (site) {
-      const lists = ["interests", "channels", "experience", "education", "research", "projects", "lors", "achievements", "timeline", "skills"];
+      const lists = ["interests", "channels", "experience", "education", "research", "projects", "opensource", "lors", "achievements", "timeline", "skills"];
       flag("flag2 name is filled in", typeof site.name === "string" && site.name.trim() !== "");
       flag("flag3 every list is still a [ ] list", lists.every(function (k) { return site[k] === undefined || Array.isArray(site[k]); }));
       flag("flag4 every research item and project has a title", shown(site.research).concat(shown(site.projects)).every(function (p) { return !!p.title; }));

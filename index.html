@@ -64,13 +64,13 @@
   /* ---------- Nav ---------- */
   .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background .2s, border-color .2s; border-bottom: 1px solid transparent; }
   .nav.solid { background: rgba(0,0,0,0.9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom-color: var(--rule); }
-  .nav-inner { max-width: var(--maxw); margin: 0 auto; padding: 14px var(--gutter); display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 14px; }
+  .nav-inner { max-width: 1240px; margin: 0 auto; padding: 14px var(--gutter); display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 14px; }
   .nav .mark { color: var(--ink); text-decoration: none; font-family: var(--serif); font-size: 17px; white-space: nowrap; }
   .nav .mark::after { content: "."; color: var(--orange); }
-  .nav .links { display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  .nav .links { display: flex; gap: 6px; margin: 0 0 0 auto; overflow-x: auto; scrollbar-width: none; min-width: 0; font-size: 14px; }
   .nav .links::-webkit-scrollbar { display: none; }
-  .nav .links a { color: var(--muted); text-decoration: none; white-space: nowrap; }
-  .nav .links a:hover { color: var(--orange); }
+  .nav .links a { color: var(--muted); text-decoration: none; white-space: nowrap; margin: 0; padding: 5px 11px; border: 1.5px solid transparent; border-radius: 0; font-weight: 400; transition: color .12s, border-color .12s, box-shadow .12s, transform .12s; }
+  .nav .links a:hover { color: var(--ink); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
 
   /* ---------- Hero ---------- */
   .hero { position: relative; min-height: 440px; height: 62svh; max-height: 680px; }
@@ -115,7 +115,7 @@
   .metric { font-family: var(--serif); font-size: 20px; color: var(--orange); }
   .skill-items { color: var(--ink-2); font-size: 15px; }
   .sec-skills .entry, .sec-contact .entry { padding: 11px 0; }
-  .contact-head { font-family: var(--serif); font-size: 22px; color: var(--ink); margin: 16px 0 6px; }
+  .contact-head { font-family: var(--serif); font-size: 22px; color: var(--ink); margin: 16px 0 14px; text-align: center; }
   .contact-value { font-size: 15px; overflow-wrap: anywhere; }
 
   /* research / projects: year on the left, PDF front page under it */
@@ -137,7 +137,8 @@
   .icon-link span { color: var(--muted); }
   .arx { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 8px; border: 2px solid currentColor; border-radius: 5px; font-family: var(--serif); font-weight: 400; font-size: 15px; transition: transform .15s; }
   .icon-link.off { color: #5A5A5A; }
-  .proj-logo { display: block; max-width: 260px; width: 100%; height: auto; border-radius: 3px; margin-bottom: 10px; }
+  .proj-logo { display: block; width: 150px; height: auto; border-radius: 3px; }
+  .meta .file-row { margin-top: 12px; }
 
   /* timeline */
   .tl-year { font-family: var(--serif); font-size: 22px; margin: 22px 0 4px; }

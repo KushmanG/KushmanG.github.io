@@ -10,7 +10,7 @@
   3. HIDE something without deleting it: put   hidden: true,   inside its { }.
   4. A link left as "" just doesn't show up. So I can keep empty slots ready (Paper, Résumé).
   5. Formatting inside any text: **bold** → bold, *italic* → italic. That's all.
-  6. Files (PDFs etc.): drop them in docs/, then link them by path, e.g. pdf: "docs/collatz.pdf". Thumbnails live in img/.
+  6. Files (PDFs etc.): drop them in docs/, then link them by path, e.g. pdf: "docs/paper.pdf". Thumbnails live in img/.
   7. Preview: double-click index.html.  Publish: git add .  →  git commit -m "update"  →  git push  (live in ~1 min).
      index.html always fetches the newest copy of this file, so no stale-cache problem after a push.
 
@@ -119,7 +119,7 @@ window.SITE = {
   ],
 
   // ---------------- Projects ----------------
-  // logo (optional) shows above the title. year sits on the left.
+  // year + logo (optional) on the left. github: [{ label, url }] → the same big GitHub buttons as Research.
   projects: [
     {
       title:  "ODESim",
@@ -130,7 +130,7 @@ window.SITE = {
         "Java, with its own **LaTeX tokenizer and parser** (272 tests), explicit **Runge–Kutta** solvers and a **JLine** CLI",
       ],
       tags:  ["Java", "JLine", "Parsing", "Numerical methods"],
-      links: [{ label: "GitHub", url: "https://github.com/KushmanG/ODE-Simulator" }],
+      github: [{ label: "GitHub", url: "https://github.com/KushmanG/ODE-Simulator" }],
     },
     {
       title:  "Orbit fitting",
@@ -140,7 +140,7 @@ window.SITE = {
         "**Convex vs non-convex** formulations compared on the same data, team project with Siddharth Arya & Manvik Kumar Gupta",
       ],
       tags:  ["Python", "Optimization", "Astronomy"],
-      links: [{ label: "GitHub", url: "https://github.com/KushmanG/Orbit-Fitting-using-Telescope-Observations" }],
+      github: [{ label: "GitHub", url: "https://github.com/KushmanG/Orbit-Fitting-using-Telescope-Observations" }],
     },
     {
       title:  "Yukawa MD Simulator",
@@ -150,7 +150,7 @@ window.SITE = {
         "Validation ladder (thermostat, g(r), melting check) and a CLI that generates the paper's datasets",
       ],
       tags:  ["Python", "NumPy", "Simulation"],
-      links: [{ label: "GitHub", url: "https://github.com/KushmanG/Yukawa-Dusty-Plasma-Molecular-Dynamics-Engine" }],
+      github: [{ label: "GitHub", url: "https://github.com/KushmanG/Yukawa-Dusty-Plasma-Molecular-Dynamics-Engine" }],
     },
     {
       title:  "YDP CNN",
@@ -160,7 +160,7 @@ window.SITE = {
         "Tuned with **Optuna** and benchmarked against five g(r) methods, the code behind the paper",
       ],
       tags:  ["PyTorch", "CNNs", "Optuna"],
-      links: [{ label: "GitHub", url: "https://github.com/KushmanG/YDP-Convolutional-Neural-Network" }],
+      github: [{ label: "GitHub", url: "https://github.com/KushmanG/YDP-Convolutional-Neural-Network" }],
     },
     {
       hidden:   true,
@@ -171,7 +171,7 @@ window.SITE = {
         "Bring-your-own LLM API key",
       ],
       tags:  ["RAG", "LLMs", "Web"],
-      links: [{ label: "GitHub", url: "https://github.com/KushmanG/RAG-ChatBot-Builder" }],
+      github: [{ label: "GitHub", url: "https://github.com/KushmanG/RAG-ChatBot-Builder" }],
     },
     {
       hidden:   true,
@@ -182,7 +182,7 @@ window.SITE = {
         "**Compiler written from scratch in C++**",
       ],
       tags:  ["C++", "Compilers", "DSL"],
-      links: [{ label: "GitHub", url: "https://github.com/KushmanG/NLD-Programming-Language" }],
+      github: [{ label: "GitHub", url: "https://github.com/KushmanG/NLD-Programming-Language" }],
     },
   ],
 
@@ -191,12 +191,28 @@ window.SITE = {
     { from: "CPP-IPR", detail: "Centre of Plasma Physics, Institute for Plasma Research · 2026", pdf: "docs/cpp-ipr-lor.pdf" },
   ],
 
+  // ---------------- Open source contributions ----------------
+  opensource: [
+    {
+      project: "Paranoid",
+      year:    "2026",
+      context: "Picked up at Black Hat India Arsenal 2026",
+      points: [
+        "Proposed **PyPI support** for Paranoid's dependency capability engine, in 3 stages (issue #209)",
+        "Stage 1 open as **draft PR #280**, Python rules for process, environment and network access",
+      ],
+      tags:   ["Python", "Security", "Supply chain"],
+      github: [
+        { label: "PR #280",   url: "https://github.com/theAstiv/paranoid/pull/280" },
+        { label: "Issue #209", url: "https://github.com/theAstiv/paranoid/issues/209" },
+      ],
+    },
+  ],
+
   // ---------------- Achievements (metric = the bold bit on the left) ----------------
   achievements: [
     { metric: "Gold",     title: "WorldQuant BRAIN",                 detail: "Invited for a Quant Research Consultant role" },
     { metric: "Round 2",  title: "International Quant Championship", detail: "Qualified for the 2nd round of WorldQuant's IQC 2026 (top 20% of teams)" },
-    { metric: "PR #280",  title: "Black Hat India Arsenal 2026",     detail: "Open-source contribution to Paranoid, a tool shown at Arsenal · PyPI dependency rules",
-      links: [{ label: "Pull request", url: "https://github.com/theAstiv/paranoid/pull/280" }] },
     { metric: "Selected", title: "AICTE IDE Bootcamp",               detail: "3rd edition · national innovation & entrepreneurship bootcamp" },
     { metric: "AIR 5326", title: "JEE Main",                         detail: "All India Rank · NSEP qualifier (physics olympiad)" },
   ],
@@ -238,16 +254,15 @@ window.SITE = {
 
   // ---------------- Skill toolkit ----------------
   skills: [
-    { group: "AI / ML",               items: ["PyTorch", "CNNs", "Ridge & polynomial ridge regression", "k-nearest neighbours", "Gradient-boosted trees", "RAG"] },
+    { group: "AI / ML",               items: ["PyTorch", "CNNs", "Linear & logistic regression", "Ridge & polynomial ridge regression", "k-nearest neighbours", "Random forests", "Gradient-boosted trees", "RAG"] },
     { group: "Languages & libraries", items: ["Python (NumPy, SciPy, Matplotlib)", "C++", "Java (JLine)"] },
     { group: "Build & ship",          items: ["Clerk / Firebase (auth)", "Supabase (database)", "Railway / Vercel (deploy)", "Claude Code"] },
-    { group: "Things I've built",     items: ["Physics engines", "CNN pipelines", "CLI apps", "Web apps"] },
   ],
 
   // ---------------- Contact ----------------
   // Email / phone / GitHub / LinkedIn / YouTube / Instagram / résumé come from `links` above automatically.
   contact: {
-    heading: "Open to AI/ML internships and research collaborations.",
+    heading: "Open to AI/ML and Physics research / dev internships and collaborations.",
     extra: [
       // any other channel, same shape:
       // { label: "Kaggle", value: "kushmang", url: "https://www.kaggle.com/kushmang" },
