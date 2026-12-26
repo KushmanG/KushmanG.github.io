@@ -188,7 +188,7 @@ window.SITE = {
 
   // ---------------- Letters of recommendation ----------------
   lors: [
-    { from: "CPP-IPR", detail: "Centre of Plasma Physics, Institute for Plasma Research · 2026", pdf: "docs/cpp-ipr-lor.pdf" },
+    { from: "Dr. Rakesh Moulick", detail: "Scientific Officer, CPP-IPR (Centre of Plasma Physics, Institute for Plasma Research) · 2026", pdf: "docs/cpp-ipr-lor.pdf" },
   ],
 
   // ---------------- Open source contributions ----------------
