@@ -10,7 +10,7 @@
   3. HIDE something without deleting it: put   hidden: true,   inside its { }.
   4. A link left as "" just doesn't show up. So I can keep empty slots ready (Paper, Résumé).
   5. Formatting inside any text: **bold** → bold, *italic* → italic. That's all.
-  6. Files (PDFs etc.): drop them next to index.html, then link them by name, e.g. url: "collatz.pdf".
+  6. Files (PDFs etc.): drop them in docs/, then link them by path, e.g. pdf: "docs/collatz.pdf". Thumbnails live in img/.
   7. Preview: double-click index.html.  Publish: git add .  →  git commit -m "update"  →  git push  (live in ~1 min).
      index.html always fetches the newest copy of this file, so no stale-cache problem after a push.
 
@@ -39,7 +39,7 @@ window.SITE = {
     resume:    "",                               // drop resume.pdf next to index.html, then write "resume.pdf"
   },
 
-  // ---------------- YouTube + Instagram, the highlighted band right under the hero ----------------
+  // ---------------- YouTube + Instagram (band is switched off in b_render.js, they sit at the bottom of Contact now) ----------------
   channels: [
     {
       platform: "YouTube",
@@ -56,6 +56,8 @@ window.SITE = {
   ],
 
   // ---------------- Experience ----------------
+  // files: [{ label, pdf, thumb }] → small front-page cards under the entry, click opens the PDF.
+  //   thumb is optional: leave it out and the page draws the PDF's first page itself (needs the live site, not a double-clicked file).
   experience: [
     {
       role:  "Research Intern",
@@ -65,10 +67,13 @@ window.SITE = {
       points: [
         "Built a **plasma molecular-dynamics engine** from scratch (Python, NumPy)",
         "Developed **ML tools (CNNs, PyTorch)** to infer coupling Γ and screening κ from simulation data",
-        "Continuing as an independent **research paper**",
+        "Turned it into a **research paper**, now submitted to Physics of Plasmas",
       ],
       tags:  ["Python", "NumPy", "PyTorch", "Simulation"],
       links: [],
+      files: [
+        { label: "Internship certificate", pdf: "docs/cpp-ipr-internship-certificate.pdf" },
+      ],
     },
   ],
 
@@ -83,97 +88,160 @@ window.SITE = {
   ],
 
   // ---------------- Research ----------------
+  // left column: year + the PDF's front page (click = open the PDF). right: title, 2-line abstract, skills, icon links.
+  // github: [{ label, url }] → big GitHub icons. arxiv: "" shows a greyed "arXiv soon" slot, paste the link once it's live.
   research: [
     {
-      title:  "CNNs that read plasma physics off a single snapshot",
-      area:   "ML for physics",
-      year:   "2026 · paper in preparation",
-      points: [
-        "**Question:** how much physics can a CNN read from one static frame, beyond the classical g(r)?",
-        "**Task:** infer coupling Γ and screening κ *jointly* (prior work fixes Γ)",
-        "**Model:** PyTorch CNN, circular padding for periodic boundaries, global average pooling, one network per parameter",
-        "**Baseline:** classical g(r) fitting, so gains must be real signal",
+      title:    "Inferring Coupling and Screening Parameters of Two-Dimensional Yukawa Liquids from Single Snapshots using Convolutional Neural Networks and Radial Distribution Functions",
+      year:     "2026",
+      status:   "Submitted to Physics of Plasmas",
+      pdf:      "docs/yukawa-cnn-paper.pdf",
+      thumb:    "img/thumb-paper.png",
+      abstract: "Benchmarks CNNs against five g(r) methods for reading Γ and κ of a 2D Yukawa liquid off one snapshot. The CNN finds more about κ than g(r) can (R² 0.49 vs 0.37).",
+      tags:     ["PyTorch", "CNNs", "Optuna", "NumPy", "SciPy", "Molecular dynamics", "Statistics"],
+      github: [
+        { label: "Simulator", url: "https://github.com/KushmanG/Yukawa-Dusty-Plasma-Molecular-Dynamics-Engine" },
+        { label: "CNN",       url: "https://github.com/KushmanG/YDP-Convolutional-Neural-Network" },
+        { label: "Datasets",  url: "https://github.com/KushmanG/YDP-Datasets" },
       ],
-      // optional: the pipeline, drawn as one line of steps
-      pipeline: ["Simulate (my MD engine)", "Snapshot", "Rasterize", "CNN", "Γ, κ"],
-      tags:  ["PyTorch", "CNNs", "NumPy", "Molecular dynamics"],
-      links: [
-        { label: "Simulator code", url: "https://github.com/KushmanG/Yukawa-Dusty-Plasma-Molecular-Dynamics-Engine" },
-        { label: "CNN code",       url: "https://github.com/KushmanG/YDP-Convolutional-Neural-Network" },
-        { label: "Datasets",       url: "https://github.com/KushmanG/YDP-Datasets" },
-        { label: "Paper",          url: "" },     // arXiv link goes here once it's up
-      ],
+      arxiv:    "",     // arXiv link goes here once it's announced
     },
     {
-      title:  "Halving Count Structure of Odd Integers in the Collatz Problem",
-      area:   "Mathematics",
-      year:   "Independent",
-      points: [
-        "Reduce Collatz to the odd numbers, then study the odd-to-odd map **f(x) = (3x + 1) / 2^(n(x)+1)**",
-        "Show the odd numbers split exactly into **arithmetic progressions**, one per halving count n, with no shared terms",
-        "~1 year and ~200 pages of notes, worked on alone",
-      ],
-      tags:  ["Number theory", "Discrete dynamics"],
-      links: [
-        { label: "Read the paper (PDF)", url: "collatz.pdf" },
-      ],
+      title:    "Halving Count Structure of Odd Integers in the Collatz Problem",
+      year:     "2025 – 26",
+      status:   "Independent",
+      pdf:      "collatz.pdf",
+      thumb:    "img/thumb-collatz.png",
+      abstract: "Collatz reduced to the odd-to-odd map, under which the odd integers split exactly into disjoint arithmetic progressions, one per halving count. A year of solo work.",
+      tags:     ["Number theory", "Discrete dynamics"],
+      github:   [],
     },
   ],
 
   // ---------------- Projects ----------------
+  // logo (optional) shows above the title. year sits on the left.
   projects: [
     {
+      title:  "ODESim",
+      logo:   "img/odesim-logo.png",
+      year:   "2026",
+      points: [
+        "Write a system of ODEs in **LaTeX**, get the solved trajectory and plots back, all from a polished terminal app",
+        "Java, with its own **LaTeX tokenizer and parser** (272 tests), explicit **Runge–Kutta** solvers and a **JLine** CLI",
+      ],
+      tags:  ["Java", "JLine", "Parsing", "Numerical methods"],
+      links: [{ label: "GitHub", url: "https://github.com/KushmanG/ODE-Simulator" }],
+    },
+    {
+      title:  "Orbit fitting",
+      year:   "2026",
+      points: [
+        "Predicts the orbit of any celestial body from a set of **telescope RA / Dec observations** by least squares",
+        "**Convex vs non-convex** formulations compared on the same data, team project with Siddharth Arya & Manvik Kumar Gupta",
+      ],
+      tags:  ["Python", "Optimization", "Astronomy"],
+      links: [{ label: "GitHub", url: "https://github.com/KushmanG/Orbit-Fitting-using-Telescope-Observations" }],
+    },
+    {
+      title:  "Yukawa MD Simulator",
+      year:   "2026",
+      points: [
+        "2D Yukawa **molecular-dynamics engine** written from scratch in Python and NumPy, Langevin **O–BAB–O** integrator",
+        "Validation ladder (thermostat, g(r), melting check) and a CLI that generates the paper's datasets",
+      ],
+      tags:  ["Python", "NumPy", "Simulation"],
+      links: [{ label: "GitHub", url: "https://github.com/KushmanG/Yukawa-Dusty-Plasma-Molecular-Dynamics-Engine" }],
+    },
+    {
+      title:  "YDP CNN",
+      year:   "2026",
+      points: [
+        "PyTorch **CNNs** that read Γ and κ off one rasterised snapshot, circular padding for the periodic box",
+        "Tuned with **Optuna** and benchmarked against five g(r) methods, the code behind the paper",
+      ],
+      tags:  ["PyTorch", "CNNs", "Optuna"],
+      links: [{ label: "GitHub", url: "https://github.com/KushmanG/YDP-Convolutional-Neural-Network" }],
+    },
+    {
+      hidden:   true,
       title:    "RAGCB",
       subtitle: "RAG ChatBot Builder",
-      category: "AI · LLMs",
       points: [
         "Add a **retrieval-augmented chatbot** to any site with a **one-line embed**",
         "Bring-your-own LLM API key",
-        "Core being released **open-source**",
       ],
       tags:  ["RAG", "LLMs", "Web"],
       links: [{ label: "GitHub", url: "https://github.com/KushmanG/RAG-ChatBot-Builder" }],
     },
     {
-      title:    "Orbit fitting",
-      subtitle: "Orbit determination from telescope data",
-      category: "Optimization",
-      points: [
-        "**Least-squares** orbit fit to telescope RA / Dec observations",
-        "**Convex vs non-convex** formulations on the same data",
-        "Team project with Siddharth Arya & Manvik Kumar Gupta",
-      ],
-      tags:  ["Optimization", "Astronomy"],
-      links: [{ label: "GitHub", url: "https://github.com/KushmanG/Orbit-Fitting-using-Telescopic-Data" }],
-    },
-    {
+      hidden:   true,
       title:    "NLDL",
       subtitle: "A programming language for nonlinear dynamics",
-      category: "Compilers · C++",
       points: [
         "A language for **physics & nonlinear-dynamics** systems (.nldl files)",
         "**Compiler written from scratch in C++**",
-        "Roadmap: integrators, simulator blocks, plotting, bifurcation tools",
       ],
       tags:  ["C++", "Compilers", "DSL"],
       links: [{ label: "GitHub", url: "https://github.com/KushmanG/NLD-Programming-Language" }],
     },
   ],
 
+  // ---------------- Letters of recommendation ----------------
+  lors: [
+    { from: "CPP-IPR", detail: "Centre of Plasma Physics, Institute for Plasma Research · 2026", pdf: "docs/cpp-ipr-lor.pdf" },
+  ],
+
   // ---------------- Achievements (metric = the bold bit on the left) ----------------
   achievements: [
     { metric: "Gold",     title: "WorldQuant BRAIN",                 detail: "Invited for a Quant Research Consultant role" },
-    { metric: "Round 2",  title: "International Quant Championship", detail: "Qualified for the 2nd round of WorldQuant's IQC 2026" },
+    { metric: "Round 2",  title: "International Quant Championship", detail: "Qualified for the 2nd round of WorldQuant's IQC 2026 (top 20% of teams)" },
+    { metric: "PR #280",  title: "Black Hat India Arsenal 2026",     detail: "Open-source contribution to Paranoid, a tool shown at Arsenal · PyPI dependency rules",
+      links: [{ label: "Pull request", url: "https://github.com/theAstiv/paranoid/pull/280" }] },
     { metric: "Selected", title: "AICTE IDE Bootcamp",               detail: "3rd edition · national innovation & entrepreneurship bootcamp" },
     { metric: "AIR 5326", title: "JEE Main",                         detail: "All India Rank · NSEP qualifier (physics olympiad)" },
   ],
 
+  // ---------------- Timeline (newest first, the page sorts it anyway) ----------------
+  // date: "YYYY-MM-DD". kind: work / paper / code / win / life → just the little label on the left.
+  timeline: [
+    { date: "2026-12-26", kind: "paper", text: "Paper submitted to **arXiv**" },
+    { date: "2026-12-26", kind: "code",  text: "**ODESim** · JLine CLI with prompt, theme and banner", url: "https://github.com/KushmanG/ODE-Simulator" },
+    { date: "2026-12-23", kind: "code",  text: "Opened draft PR #280 on **Paranoid** (PyPI rules)", url: "https://github.com/theAstiv/paranoid/pull/280" },
+    { date: "2026-12-22", kind: "paper", text: "Paper passed the **Physics of Plasmas** submission check, now in editorial review" },
+    { date: "2026-12-18", kind: "paper", text: "Paper submitted to **Physics of Plasmas**" },
+    { date: "2026-12-18", kind: "code",  text: "Paper versions pushed · **Simulator** (melting line check), **CNN** v1.0.0, **Datasets**" },
+    { date: "2026-12-10", kind: "code",  text: "**ODESim** · line builder done" },
+    { date: "2026-12-03", kind: "code",  text: "**ODESim** · LaTeX parser v1 complete" },
+    { date: "2026-11-29", kind: "code",  text: "**ODESim** · first push, solver core (Euler, RK2, RK4)" },
+    { date: "2026-11-15", kind: "code",  text: "**Orbit fitting** · restructured into a standalone orbit determination project", url: "https://github.com/KushmanG/Orbit-Fitting-using-Telescope-Observations" },
+    { date: "2026-11-07", kind: "code",  text: "**Orbit fitting** · method 1 formulation and analysis" },
+    { date: "2026-11-05", kind: "code",  text: "**Orbit fitting** · first push, data fetcher and RA / Dec pipeline" },
+    { date: "2026-10-30", kind: "win",   text: "**Black Hat India Arsenal**, picked up open-source work on Paranoid" },
+    { date: "2026-08-28", kind: "code",  text: "**YDP Datasets** · first datasets pushed", url: "https://github.com/KushmanG/YDP-Datasets" },
+    { date: "2026-08-19", kind: "code",  text: "**CNN** v2 · first fully validated baseline" },
+    { date: "2026-08-14", kind: "code",  text: "**Simulator** v6.2 · CLI controls and time-based dataset splitting" },
+    { date: "2026-08-03", kind: "code",  text: "**CNN** v1.5 · optimised, better diagnostics" },
+    { date: "2026-07-20", kind: "code",  text: "**Simulator** v6.1 · final repo cleanup" },
+    { date: "2026-07-16", kind: "code",  text: "**CNN** v1 · first usable version", url: "https://github.com/KushmanG/YDP-Convolutional-Neural-Network" },
+    { date: "2026-07-13", kind: "code",  text: "**Simulator** v6 · first usable release" },
+    { date: "2026-07-08", kind: "code",  text: "**Simulator** v4 · melting line check" },
+    { date: "2026-07-04", kind: "code",  text: "**Simulator** v3 · thermostat, RDF, validation ladder" },
+    { date: "2026-06-20", kind: "code",  text: "**Simulator** v0 · first push", url: "https://github.com/KushmanG/Yukawa-Dusty-Plasma-Molecular-Dynamics-Engine" },
+    { date: "2026-06-16", kind: "work",  text: "Accepted as a summer research intern at **CPP-IPR**" },
+    { date: "2026-05-26", kind: "win",   text: "Qualified for **IQC 2026** Stage 2" },
+    { date: "2026-04-06", kind: "win",   text: "**AICTE IDE Bootcamp**, Hyderabad (6 – 10 Apr)" },
+    { date: "2026-03-26", kind: "win",   text: "Reached **Gold** on WorldQuant BRAIN" },
+    { date: "2025-08-17", kind: "life",  text: "Joined **IIIT Bangalore**, B.Tech CSE" },
+    { date: "2025-01-19", kind: "win",   text: "**JEE Main** result, AIR 5326" },
+    // { date: "2026-??-??", kind: "paper", text: "Collatz paper published in the college mathazine" },
+  ],
+
   // ---------------- Skill toolkit ----------------
   skills: [
-    { group: "AI / ML",               items: ["PyTorch", "Neural Networks", "RAG"] },
-    { group: "Languages & libraries", items: ["Python", "C++", "NumPy", "SciPy"] },
+    { group: "AI / ML",               items: ["PyTorch", "CNNs", "Ridge & polynomial ridge regression", "k-nearest neighbours", "Gradient-boosted trees", "RAG"] },
+    { group: "Languages & libraries", items: ["Python (NumPy, SciPy, Matplotlib)", "C++", "Java (JLine)"] },
     { group: "Build & ship",          items: ["Clerk / Firebase (auth)", "Supabase (database)", "Railway / Vercel (deploy)", "Claude Code"] },
-    { group: "Things I've built",     items: ["Physics engines", "Neural Networks", "Web apps"] },
+    { group: "Things I've built",     items: ["Physics engines", "CNN pipelines", "CLI apps", "Web apps"] },
   ],
 
   // ---------------- Contact ----------------

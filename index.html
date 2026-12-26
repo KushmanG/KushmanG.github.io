@@ -118,6 +118,35 @@
   .contact-head { font-family: var(--serif); font-size: 22px; color: var(--ink); margin: 16px 0 6px; }
   .contact-value { font-size: 15px; overflow-wrap: anywhere; }
 
+  /* research / projects: year on the left, PDF front page under it */
+  .year { display: block; font-family: var(--serif); font-size: 22px; color: var(--ink); margin-bottom: 10px; }
+  .sec-research .paper-title { font-weight: 700 !important; font-family: var(--font) !important; font-size: 17px !important; }
+  .abstract { margin-top: 8px; color: var(--ink-2); font-size: 15px; }
+  .pdf-card { display: inline-flex; flex-direction: column; gap: 6px; width: 132px; text-decoration: none; color: var(--muted); font-size: 12.5px; position: relative; }
+  .pdf-card img, .pdf-card canvas { display: block; width: 132px; aspect-ratio: 1 / 1.414; object-fit: cover; object-position: top; background: #FFFFFF; border: 1px solid var(--rule); border-radius: 3px; transition: transform .15s, box-shadow .15s; }
+  .pdf-card canvas:not(.drawn) { background: #161616; }
+  .pdf-card canvas.drawn + .pdf-fallback { display: none; }
+  .pdf-fallback { position: absolute; top: 0; left: 0; width: 132px; aspect-ratio: 1 / 1.414; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 20px; color: var(--muted); pointer-events: none; }
+  .pdf-card:hover img, .pdf-card:hover canvas { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255,255,255,0.08); }
+  .pdf-card:hover { color: var(--ink); }
+  .file-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+  .icon-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; }
+  .icon-link { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink); text-decoration: none; font-size: 12.5px; }
+  .icon-link svg { width: 34px; height: 34px; transition: transform .15s; }
+  .icon-link:hover svg, .icon-link:hover .arx { transform: translateY(-2px); }
+  .icon-link span { color: var(--muted); }
+  .arx { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 8px; border: 2px solid currentColor; border-radius: 5px; font-family: var(--serif); font-weight: 400; font-size: 15px; transition: transform .15s; }
+  .icon-link.off { color: #5A5A5A; }
+  .proj-logo { display: block; max-width: 260px; width: 100%; height: auto; border-radius: 3px; margin-bottom: 10px; }
+
+  /* timeline */
+  .tl-year { font-family: var(--serif); font-size: 22px; margin: 22px 0 4px; }
+  .tl-row { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 7px 0; border-bottom: 1px dashed var(--rule); font-size: 15px; }
+  .tl-date { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tl-kind { margin-left: 10px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .tl-text { color: var(--ink-2); }
+  .tl-text a { text-decoration: none; margin-left: 4px; }
+
   /* YouTube + Instagram band */
   .sec-channels { padding-top: 32px; }
   .channels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -148,6 +177,8 @@
     .hand-note { font-size: 20px; }
     .channels { grid-template-columns: 1fr; }
     .entry { grid-template-columns: 1fr; gap: 4px; }
+    .tl-row { grid-template-columns: 92px 1fr; gap: 12px; }
+    .tl-kind { display: block; margin-left: 0; }
     main { box-shadow: 0 0 40px 30px rgba(0,0,0,0.84); }
   }
 </style>

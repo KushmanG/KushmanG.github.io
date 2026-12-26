@@ -99,6 +99,48 @@
     return '<div class="entry"><div class="meta">' + meta + '</div><div class="body">' + body + "</div></div>";
   }
 
+  // GitHub mark (their own logo, as GitHub's brand page allows for linking) + a plain text arXiv badge
+  const GH_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+
+  function iconLinks(gh, arxiv) {
+    /*
+      Research links as big icons:
+      1. one GitHub icon per repo, label under it
+      2. arXiv: real link if filled, greyed "soon" slot if it's "" (so I remember to paste it)
+    */
+    const out = shown(gh).filter(function (g) { return cleanUrl(g.url) !== ""; }).map(function (g) {
+      const u = cleanUrl(g.url);
+      return '<a class="icon-link" href="' + esc(u) + '"' + openAttrs(u) + ' title="' + esc(g.label) + ' on GitHub">' + GH_SVG + "<span>" + esc(g.label) + "</span></a>";
+    });
+    if (arxiv !== undefined) {
+      const u = cleanUrl(arxiv);
+      out.push(u
+        ? '<a class="icon-link" href="' + esc(u) + '"' + openAttrs(u) + '><b class="arx">arXiv</b><span>Preprint</span></a>'
+        : '<span class="icon-link off"><b class="arx">arXiv</b><span>soon</span></span>');
+    }
+    return out.length ? '<div class="icon-row">' + out.join("") + "</div>" : "";
+  }
+
+  function pdfCard(pdf, thumb, label) {
+    /*
+      Front-page card that opens the PDF.
+      1. thumb given → that image.
+      2. no thumb → c_pdfthumbs (bottom of this file) draws page 1 with pdf.js. Only works on the live site,
+         a double-clicked index.html can't fetch local files, so it just shows "PDF" there.
+    */
+    const u = cleanUrl(pdf);
+    if (!u) return "";
+    const img = thumb ? '<img src="' + esc(cleanUrl(thumb)) + '" alt="' + esc(label || "PDF") + ' front page" loading="lazy">'
+                      : '<canvas class="pdf-live" data-pdf="' + esc(u) + '"></canvas><span class="pdf-fallback">PDF</span>';
+    return '<a class="pdf-card" href="' + esc(u) + '" target="_blank" rel="noopener">' + img + (label ? "<span>" + esc(label) + "</span>" : "") + "</a>";
+  }
+
+  function fileCards(list) {
+    const items = shown(list).filter(function (f) { return cleanUrl(f.pdf) !== ""; });
+    if (!items.length) return "";
+    return '<div class="file-row">' + items.map(function (f) { return pdfCard(f.pdf, f.thumb, f.label); }).join("") + "</div>";
+  }
+
   // =====================================================================
   // Sections (in page order)
   // =====================================================================
@@ -145,7 +187,7 @@
     return shown(site.experience).map(function (e) {
       return entry(
         esc(e.dates) + (e.place ? "<br>" + esc(e.place) : ""),
-        "<h3>" + esc(e.role) + "</h3>" + '<p class="sub">' + esc(e.org) + "</p>" + points(e.points) + tagLine(e.tags) + linkLine(e.links)
+        "<h3>" + esc(e.role) + "</h3>" + '<p class="sub">' + esc(e.org) + "</p>" + points(e.points) + tagLine(e.tags) + linkLine(e.links) + fileCards(e.files)
       );
     }).join("");
   }
@@ -162,12 +204,18 @@
   }
 
   function renderResearch(site) {
+    /*
+      One paper per row:
+      1. left  → year, then the PDF's front page (click = open it)
+      2. right → bold title, status, 2-line abstract, skills, big icon links
+    */
     return shown(site.research).map(function (r) {
-      const pipe = shown(r.pipeline);
-      const flow = pipe.length ? '<p class="flow">' + pipe.map(function (p) { return "<span>" + fmt(typeof p === "string" ? p : p.step) + "</span>"; }).join('<span class="arrow">→</span>') + "</p>" : "";
       return entry(
-        esc(r.year || "") + (r.area ? "<br>" + esc(r.area) : ""),
-        "<h3>" + fmt(r.title) + "</h3>" + flow + points(r.points) + tagLine(r.tags) + linkLine(r.links)
+        '<span class="year">' + esc(r.year || "") + "</span>" + pdfCard(r.pdf, r.thumb, ""),
+        '<h3 class="paper-title">' + fmt(r.title) + "</h3>" +
+        (r.status ? '<p class="sub">' + fmt(r.status) + "</p>" : "") +
+        (r.abstract ? '<p class="abstract">' + fmt(r.abstract) + "</p>" : "") +
+        tagLine(r.tags) + iconLinks(r.github, r.arxiv) + linkLine(r.links)
       );
     }).join("");
   }
@@ -175,10 +223,39 @@
   function renderProjects(site) {
     return shown(site.projects).map(function (p) {
       return entry(
-        esc(p.category || "") + (p.year ? "<br>" + esc(p.year) : ""),
+        '<span class="year">' + esc(p.year || "") + "</span>",
+        (p.logo ? '<img class="proj-logo" src="' + esc(cleanUrl(p.logo)) + '" alt="' + esc(p.title) + ' logo">' : "") +
         "<h3>" + fmt(p.title) + (p.subtitle ? ' <span class="h3-sub">· ' + fmt(p.subtitle) + "</span>" : "") + "</h3>" +
         points(p.points) + tagLine(p.tags) + linkLine(p.links)
       );
+    }).join("");
+  }
+
+  function renderLors(site) {
+    return shown(site.lors).filter(function (l) { return cleanUrl(l.pdf) !== ""; }).map(function (l) {
+      return entry(pdfCard(l.pdf, l.thumb, ""), "<h3>" + fmt(l.from) + "</h3>" + (l.detail ? '<p class="sub">' + fmt(l.detail) + "</p>" : "") + linkLine([{ label: "Read the letter", url: l.pdf }]));
+    }).join("");
+  }
+
+  function renderTimeline(site) {
+    /*
+      Newest first, grouped by year:
+      1. sort by date (YYYY-MM-DD strings sort fine as text)
+      2. new year → a year heading
+      3. each row: "26 Dec" + kind on the left, text (+ link arrow) on the right
+    */
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const items = shown(site.timeline).filter(function (t) { return /^\d{4}-\d{2}-\d{2}$/.test(t.date || ""); })
+      .slice().sort(function (x, y) { return x.date < y.date ? 1 : x.date > y.date ? -1 : 0; });
+    let year = "";
+    return items.map(function (t) {
+      const y = t.date.slice(0, 4);
+      const head = y !== year ? '<p class="tl-year">' + esc(y) + "</p>" : "";
+      year = y;
+      const day = String(parseInt(t.date.slice(8, 10), 10)) + " " + MONTHS[parseInt(t.date.slice(5, 7), 10) - 1];
+      const u = cleanUrl(t.url);
+      return head + '<div class="tl-row"><div class="tl-date">' + esc(day) + (t.kind ? '<span class="tl-kind">' + esc(t.kind) + "</span>" : "") + "</div>" +
+        '<div class="tl-text">' + fmt(t.text) + (u ? " " + a("↗", u) : "") + "</div></div>";
     }).join("");
   }
 
@@ -200,20 +277,21 @@
   function renderContact(site) {
     /*
       Contact rows:
-      1. Everything in `links` shows up here automatically, YouTube + Instagram first cz they matter most.
+      1. Everything in `links` shows up here automatically, LinkedIn + YouTube + Instagram at the bottom.
       2. Anything in contact.extra gets appended (Kaggle, X, whatever).
     */
     const L = site.links || {};
     const c = site.contact || {};
     const rows = [];
-    if (cleanUrl(L.youtube))   rows.push(["YouTube",   prettyUrl(L.youtube),   cleanUrl(L.youtube)]);
-    if (cleanUrl(L.instagram)) rows.push(["Instagram", prettyUrl(L.instagram), cleanUrl(L.instagram)]);
     if (L.email)               rows.push(["Email",     L.email,                "mailto:" + String(L.email).trim()]);
     if (L.phone)               rows.push(["Phone",     L.phone,                "tel:" + String(L.phone).replace(/[^\d+]/g, "")]);
     if (cleanUrl(L.github))    rows.push(["GitHub",    prettyUrl(L.github),    cleanUrl(L.github)]);
-    if (cleanUrl(L.linkedin))  rows.push(["LinkedIn",  prettyUrl(L.linkedin),  cleanUrl(L.linkedin)]);
     if (cleanUrl(L.resume))    rows.push(["Résumé",    "Download PDF",         cleanUrl(L.resume)]);
     shown(c.extra).forEach(function (x) { rows.push([x.label, x.value || prettyUrl(x.url), cleanUrl(x.url)]); });
+    // socials last
+    if (cleanUrl(L.linkedin))  rows.push(["LinkedIn",  prettyUrl(L.linkedin),  cleanUrl(L.linkedin)]);
+    if (cleanUrl(L.youtube))   rows.push(["YouTube",   prettyUrl(L.youtube),   cleanUrl(L.youtube)]);
+    if (cleanUrl(L.instagram)) rows.push(["Instagram", prettyUrl(L.instagram), cleanUrl(L.instagram)]);
     if (!rows.length && !c.heading) return "";
 
     return (c.heading ? '<p class="contact-head">' + fmt(c.heading) + "</p>" : "") +
@@ -224,12 +302,14 @@
 
   // id, nav label, section title, builder. Reorder this list = reorder the page.
   const SECTIONS = [
-    ["channels",     "",             "",                renderChannels],     // no title, no nav link: it's the highlighted band
+    // ["channels",  "",             "",                renderChannels],     // the YT/IG boxes, off for now (they're at the bottom of Contact)
     ["experience",   "experience",   "Experience",      renderExperience],
     ["education",    "",             "Education",       renderEducation],
     ["research",     "research",     "Research",        renderResearch],
     ["projects",     "projects",     "Projects",        renderProjects],
+    ["lors",         "LoRs",         "Letters of Recommendation", renderLors],
     ["achievements", "achievements", "Achievements",    renderAchievements],
+    ["timeline",     "timeline",     "Timeline",        renderTimeline],
     ["skills",       "skills",       "Skills",          renderSkills],
     ["contact",      "contact",      "Contact",         renderContact],
   ];
@@ -253,7 +333,7 @@
     console.log("===================== content check =====================");
     flag("flag1 a_content.js loaded", !!site);
     if (site) {
-      const lists = ["interests", "channels", "experience", "education", "research", "projects", "achievements", "skills"];
+      const lists = ["interests", "channels", "experience", "education", "research", "projects", "lors", "achievements", "timeline", "skills"];
       flag("flag2 name is filled in", typeof site.name === "string" && site.name.trim() !== "");
       flag("flag3 every list is still a [ ] list", lists.every(function (k) { return site[k] === undefined || Array.isArray(site[k]); }));
       flag("flag4 every research item and project has a title", shown(site.research).concat(shown(site.projects)).every(function (p) { return !!p.title; }));
@@ -348,6 +428,32 @@
     wireNav();
     const issues = failed.concat(problems);
     if (issues.length && IS_LOCAL) showWarning(issues);
+    drawPdfThumbs();
+  }
+
+  function drawPdfThumbs() {
+    /*
+      PDFs without a thumb image get page 1 drawn by pdf.js (loaded only if needed, from cdnjs).
+      Fails quietly → the grey "PDF" box stays. Always fails on a double-clicked file, works live.
+    */
+    const canvases = document.querySelectorAll("canvas.pdf-live");
+    if (!canvases.length || location.protocol === "file:") return;
+    const BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+    const s = document.createElement("script");
+    s.src = BASE + "pdf.min.js";
+    s.onload = function () {
+      const lib = window.pdfjsLib;
+      lib.GlobalWorkerOptions.workerSrc = BASE + "pdf.worker.min.js";
+      canvases.forEach(function (cv) {
+        lib.getDocument(cv.dataset.pdf).promise.then(function (doc) { return doc.getPage(1); }).then(function (page) {
+          const vp0 = page.getViewport({ scale: 1 });
+          const vp = page.getViewport({ scale: 240 / vp0.width });
+          cv.width = vp.width; cv.height = vp.height;
+          return page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+        }).then(function () { cv.classList.add("drawn"); }).catch(function (err) { console.log("pdf thumb failed:", err); });
+      });
+    };
+    document.head.appendChild(s);
   }
 
   render();
