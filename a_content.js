@@ -104,7 +104,7 @@ window.SITE = {
         { label: "CNN",       url: "https://github.com/KushmanG/YDP-Convolutional-Neural-Network" },
         { label: "Datasets",  url: "https://github.com/KushmanG/YDP-Datasets" },
       ],
-      arxiv:    "",     // arXiv link goes here once it's announced
+      arxiv: [{label: "Paper", url: "https://arxiv.org/abs/2612.42573"}],     // arXiv link goes here once it's announced
     },
     {
       title:    "Halving Count Structure of Odd Integers in the Collatz Problem",
